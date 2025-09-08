@@ -1,0 +1,30 @@
+# ======== Credentials and UNC paths ========
+$SourceUNC = "\\eqch3sanfa01-fs.rai.com\controls\Transfer"
+$DestUNC   = "\\normotdc1storfb01.mes.rai.com\Controls_Apps\Transfer"
+
+$SourceUser = "RAI\svc_script"
+$SourcePass = ".ith=<XUJ_?Ijs!z4SaCO}"
+
+$DestUser = "MES\svc_octoplant"
+$DestPass = "Hy8r1d@!"
+
+# ======== Log file ========
+$LogFile = "C:\Logs\FolderCopy.log"
+
+# ======== Loop forever ========
+while ($true) {
+
+    # Map source and destination UNC paths with credentials
+    net use $SourceUNC /user:$SourceUser $SourcePass /persistent:no
+    net use $DestUNC   /user:$DestUser   $DestPass   /persistent:no
+
+    # Run Robocopy
+    robocopy $SourceUNC $DestUNC /E /Z /MT:8 /R:3 /W:5 /TEE /LOG:$LogFile
+
+    # Disconnect mapped UNC paths
+    net use $SourceUNC /delete /yes
+    net use $DestUNC   /delete /yes
+
+    # Wait before next copy
+    Start-Sleep -Seconds 10
+}
